@@ -1,71 +1,92 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Brain, 
-  RotateCw, 
-  SquareArrowOutUpRight, 
-  Dumbbell, 
-  Sparkles, 
-  ArrowRight, 
-  ExternalLink, 
-  Layers, 
-  Zap, 
-  CheckCircle2, 
-  TrendingUp, 
+import React from 'react';
+import {
+  Dumbbell,
+  ExternalLink,
+  CheckCircle2,
   BookOpen,
   Store,
-  Compass,
   ShieldCheck,
   DollarSign,
   CalendarClock,
   ArrowUpRight,
-  Sliders,
-  BellRing,
   AlertCircle,
-  TableProperties
+  Star,
+  Rocket,
+  Sparkles,
+  Linkedin,
+  Calendar
 } from 'lucide-react';
-import { CONNECT_LINKS, MODEL_CATEGORIES, INITIAL_BLOG_UPDATES, MODEL_STRENGTHS_MATRIX, GOVERNANCE_RESOURCES, MODEL_FEATURE_COMPARISON_TABLE, STRATEGY_TRIANGLE_PILLARS } from '../data';
-import { BlogUpdate } from '../types';
+import {
+  CONNECT_LINKS,
+  GOVERNANCE_RESOURCES,
+  GEMINI_4_COMPARISON,
+  ENGINEERING_TEAM_LINEUP
+} from '../data';
+import { EngineeringTeamPersona } from '../types';
+
+import avatarFlash38 from '../assets/avatars/flash-38.png';
+import avatarHydrogen from '../assets/avatars/hydrogen.png';
+import avatarArgon from '../assets/avatars/argon.png';
+import avatarNeon from '../assets/avatars/neon.png';
+import avatarCarbon from '../assets/avatars/carbon.png';
+
+const AVATAR_MAP: Record<EngineeringTeamPersona['avatarKey'], string> = {
+  'flash-38': avatarFlash38,
+  hydrogen: avatarHydrogen,
+  argon: avatarArgon,
+  neon: avatarNeon,
+  carbon: avatarCarbon
+};
 
 export const SectionGcpUpdates: React.FC = () => {
-  const [updates, setUpdates] = useState<BlogUpdate[]>(INITIAL_BLOG_UPDATES);
-  const [loading, setLoading] = useState(false);
-  const [activeUseCase, setActiveUseCase] = useState<'agents' | 'coding' | 'reasoning' | 'regulated'>('agents');
-  const [matrixViewMode, setMatrixViewMode] = useState<'cards' | 'table'>('cards');
-  const [selectedTriangleVertex, setSelectedTriangleVertex] = useState<'capability' | 'latency' | 'sovereignty' | 'balanced'>('capability');
-
-  const activeTriangleData = STRATEGY_TRIANGLE_PILLARS[selectedTriangleVertex];
-
-  useEffect(() => {
-    fetch('/api/blog-updates')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.updates && data.updates.length > 0) {
-          setUpdates(data.updates);
-        }
-      })
-      .catch(() => {
-        // Static mode or offline: smoothly retain INITIAL_BLOG_UPDATES
-      });
-  }, []);
-
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Brain': return <Brain className="w-7 h-7 text-emerald-600" />;
-      case 'RotateCw': return <RotateCw className="w-7 h-7 text-amber-600" />;
-      case 'SquareArrowOutUpRight': return <SquareArrowOutUpRight className="w-7 h-7 text-sky-600" />;
-      case 'Dumbbell': return <Dumbbell className="w-7 h-7 text-lime-600" />;
-      default: return <Sparkles className="w-7 h-7 text-sky-600" />;
-    }
-  };
-
   const getGovernanceIcon = (iconName: string) => {
     switch (iconName) {
-      case 'ShieldCheck': return <ShieldCheck className="w-6 h-6 text-emerald-600" />;
-      case 'DollarSign': return <DollarSign className="w-6 h-6 text-sky-600" />;
-      case 'CalendarClock': return <CalendarClock className="w-6 h-6 text-rose-600" />;
-      default: return <AlertCircle className="w-6 h-6 text-sky-600" />;
+      case 'ShieldCheck':
+        return <ShieldCheck className="w-6 h-6 text-emerald-600" />;
+      case 'DollarSign':
+        return <DollarSign className="w-6 h-6 text-sky-600" />;
+      case 'CalendarClock':
+        return <CalendarClock className="w-6 h-6 text-rose-600" />;
+      default:
+        return <AlertCircle className="w-6 h-6 text-sky-600" />;
     }
   };
+
+  const renderQualityStars = (rating: number) => (
+    <div className="flex items-center gap-1" aria-label={`Quality ${rating} out of 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          className={`w-4 h-4 ${
+            i <= rating
+              ? 'text-blue-600 fill-blue-100/70 stroke-[2]'
+              : 'text-slate-300/60 stroke-[1.6]'
+          }`}
+        />
+      ))}
+    </div>
+  );
+
+  const renderSpeedRockets = (rating: number) => (
+    <div className="flex items-center gap-1" aria-label={`Speed ${rating} out of 5`}>
+      {[1, 2, 3, 4, 5].map((i) => {
+        const isFull = i <= Math.floor(rating);
+        const isHalf = !isFull && i - 0.5 === rating;
+        return (
+          <Rocket
+            key={i}
+            className={`w-4 h-4 ${
+              isFull
+                ? 'text-blue-600 fill-sky-100 stroke-[2]'
+                : isHalf
+                  ? 'text-blue-400/75 fill-sky-50 stroke-[1.8]'
+                  : 'text-slate-300/55 stroke-[1.5]'
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
 
   return (
     <section id="updates" className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
@@ -78,532 +99,374 @@ export const SectionGcpUpdates: React.FC = () => {
       </div>
 
       {/* Main Section Title */}
-      <div className="text-center max-w-3xl mx-auto mb-10">
+      <div className="text-center max-w-3xl mx-auto mb-8">
         <h2 className="font-heading text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">
           Understanding Google Cloud AI Strategy
         </h2>
-        <p className="text-slate-600 text-base sm:text-lg mt-3 leading-relaxed">
-          If you feel overwhelmed by the constant stream of new AI models and rapid version updates, you are not alone. The pace of development is intense, but you do not need to memorize every version and release to work effectively.
-        </p>
-        <p className="text-slate-700 font-medium text-sm sm:text-base mt-3 bg-white/60 backdrop-blur-sm p-4 rounded-2xl border border-white/80 shadow-xs">
-          DeepMind has simplified this complexity by organizing our entire portfolio around four distinct model categories. Once you understand this framework, you can easily determine where any new release fits and how to use it.
-        </p>
       </div>
 
-      {/* NEW: Interactive AI Architecture Trade-off Triangle (Raw Capability, Latency, Sovereignty) */}
-      <div className="glass-card rounded-[32px] p-6 sm:p-10 mb-12 border-2 border-sky-200/90 bg-gradient-to-br from-white via-sky-50/35 to-amber-50/25 shadow-lg relative overflow-hidden">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/90 text-amber-900 border border-amber-300/80 text-[11px] font-extrabold uppercase tracking-wider mb-2">
-            <Compass className="w-3.5 h-3.5 text-amber-700" />
-            Architecture Priority Framework
-          </span>
-          <h3 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            What&apos;s Most Important to You?
+      {/* Gemini 4 Neon Launch & Cost-Per-Task Narrative Card */}
+      <div className="glass-card rounded-[32px] p-6 sm:p-9 mb-10 border border-sky-200/90 bg-gradient-to-br from-white via-sky-50/35 to-emerald-50/20 shadow-md">
+        <div className="max-w-4xl mx-auto space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+          <p className="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+            We just launched another new frontier model,{' '}
+            <a
+              href={CONNECT_LINKS.gemini4NeonBlog}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-800 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-600 transition-colors"
+            >
+              <span>Gemini 4 Neon</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            </a>
+            . That&apos;s four models in under five weeks for Google Cloud.
+          </p>
+
+          <p>
+            Neon is comparable to Opus 5.5 but costs <strong className="text-slate-900 font-semibold">$15/M output tokens</strong> instead of Opus at $20/M output tokens. The DeepMind team is laser focused on optimizing cost per task. You&apos;ll see below that we offer a wide range of intelligence with significant price flexibility via model settings (i.e., <code className="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md">low</code>, <code className="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md">high</code>, <code className="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md">xhigh</code>). Neon&apos;s cost per task can be as low as <strong className="text-slate-900 font-semibold">$0.86</strong>.
+          </p>
+
+          {/* Scannable Key Highlights Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
+            <div className="rounded-2xl bg-white/90 border border-slate-200/80 px-4 py-3.5 shadow-2xs">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                Release Velocity
+              </span>
+              <span className="font-heading text-lg font-extrabold text-slate-900 block mt-0.5">
+                4 Models in &lt;5 Weeks
+              </span>
+              <span className="text-xs text-slate-600">
+                Argon, Carbon, Hydrogen &amp; Neon
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-white/90 border border-blue-200/80 px-4 py-3.5 shadow-2xs">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">
+                Neon Output Pricing
+              </span>
+              <span className="font-heading text-lg font-extrabold text-slate-900 block mt-0.5">
+                $15 / 1M Tokens
+              </span>
+              <span className="text-xs text-slate-600">
+                Comparable to Opus 5.5 ($20/M)
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-white/90 border border-emerald-200/80 px-4 py-3.5 shadow-2xs">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
+                Task Economics
+              </span>
+              <span className="font-heading text-lg font-extrabold text-slate-900 block mt-0.5">
+                As low as $0.86 / task
+              </span>
+              <span className="text-xs text-slate-600">
+                Tunable via low · high · xhigh settings
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Gemini 4 Models Comparison Table */}
+      <div className="mb-12">
+        <div className="max-w-3xl mx-auto text-center mb-6">
+          <h3 className="font-heading text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
+            Gemini 4 Model Comparison
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 mt-2">
-            Every AI workload balances three core dimensions: <strong>Raw Capability</strong>, <strong>Latency</strong>, and <strong>Sovereignty</strong>. Click any vertex on the triangle—or the <strong>Gemini 3.8 Flash</strong> center—to map your top priority to the right model tier and pricing.
+          <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+            Below is a comparison of the Gemini 4 models. We recommend prototyping advanced workflows or new product strategies with our frontier models, then scaling execution with a lower cost model.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Interactive SVG Strategy Triangle */}
-          <div className="lg:col-span-6 flex flex-col items-center">
-            <div className="w-full max-w-[440px] bg-white/85 backdrop-blur-md rounded-[28px] p-4 sm:p-6 border border-slate-200/80 shadow-sm relative">
-              <svg
-                viewBox="0 0 420 355"
-                className="w-full h-auto select-none overflow-visible"
-                role="img"
-                aria-label="AI Strategy Priority Triangle: Raw Capability, Latency, and Sovereignty"
-              >
-                <defs>
-                  <linearGradient id="triangleFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.14" />
-                    <stop offset="50%" stopColor="#0ea5e9" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="#84cc16" stopOpacity="0.14" />
-                  </linearGradient>
-                  <linearGradient id="triangleStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#059669" />
-                    <stop offset="50%" stopColor="#0284c7" />
-                    <stop offset="100%" stopColor="#65a30d" />
-                  </linearGradient>
-                  <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="4" stdDeviation="5" floodOpacity="0.14" />
-                  </filter>
-                </defs>
-
-                {/* Outer Soft Glow Triangle */}
-                <polygon
-                  points="210,46 62,284 358,284"
-                  fill="url(#triangleFillGrad)"
-                  stroke="url(#triangleStrokeGrad)"
-                  strokeWidth="3.5"
-                  strokeLinejoin="round"
-                />
-
-                {/* Dashed Connectors from Center Sweet Spot to Each Vertex */}
-                <line
-                  x1="210"
-                  y1="196"
-                  x2="210"
-                  y2="46"
-                  stroke={selectedTriangleVertex === 'capability' ? '#059669' : '#cbd5e1'}
-                  strokeWidth={selectedTriangleVertex === 'capability' ? '2.5' : '1.5'}
-                  strokeDasharray="5,5"
-                />
-                <line
-                  x1="210"
-                  y1="196"
-                  x2="62"
-                  y2="284"
-                  stroke={selectedTriangleVertex === 'latency' ? '#0284c7' : '#cbd5e1'}
-                  strokeWidth={selectedTriangleVertex === 'latency' ? '2.5' : '1.5'}
-                  strokeDasharray="5,5"
-                />
-                <line
-                  x1="210"
-                  y1="196"
-                  x2="358"
-                  y2="284"
-                  stroke={selectedTriangleVertex === 'sovereignty' ? '#65a30d' : '#cbd5e1'}
-                  strokeWidth={selectedTriangleVertex === 'sovereignty' ? '2.5' : '1.5'}
-                  strokeDasharray="5,5"
-                />
-
-                {/* Edge Axis Labels */}
-                <text
-                  x="118"
-                  y="158"
-                  textAnchor="middle"
-                  transform="rotate(-58 118 158)"
-                  className="fill-slate-400 text-[9px] font-bold uppercase tracking-widest"
-                >
-                  Intelligence × Speed
-                </text>
-                <text
-                  x="302"
-                  y="158"
-                  textAnchor="middle"
-                  transform="rotate(58 302 158)"
-                  className="fill-slate-400 text-[9px] font-bold uppercase tracking-widest"
-                >
-                  Reasoning × Control
-                </text>
-                <text
-                  x="210"
-                  y="302"
-                  textAnchor="middle"
-                  className="fill-slate-400 text-[9px] font-bold uppercase tracking-widest"
-                >
-                  Edge Throughput × Data Residency
-                </text>
-
-                {/* TOP VERTEX: RAW CAPABILITY */}
-                <g
-                  onClick={() => setSelectedTriangleVertex('capability')}
-                  className="cursor-pointer transition-transform"
-                  filter="url(#nodeShadow)"
-                >
-                  {selectedTriangleVertex === 'capability' && (
-                    <circle cx="210" cy="46" r="34" fill="#10b981" fillOpacity="0.18" />
-                  )}
-                  <circle
-                    cx="210"
-                    cy="46"
-                    r="24"
-                    fill={selectedTriangleVertex === 'capability' ? '#059669' : '#ffffff'}
-                    stroke="#059669"
-                    strokeWidth="3"
-                  />
-                  <text
-                    x="210"
-                    y="50"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'capability' ? '#ffffff' : '#065f46'}
-                    className="text-[11px] font-extrabold"
-                  >
-                    PRO
-                  </text>
-                  <rect
-                    x="136"
-                    y="2"
-                    width="148"
-                    height="22"
-                    rx="11"
-                    fill={selectedTriangleVertex === 'capability' ? '#065f46' : '#ecfdf5'}
-                    stroke="#10b981"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x="210"
-                    y="16.5"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'capability' ? '#ffffff' : '#065f46'}
-                    className="text-[11px] font-extrabold tracking-wide"
-                  >
-                    1. RAW CAPABILITY
-                  </text>
-                </g>
-
-                {/* BOTTOM-LEFT VERTEX: LATENCY */}
-                <g
-                  onClick={() => setSelectedTriangleVertex('latency')}
-                  className="cursor-pointer transition-transform"
-                  filter="url(#nodeShadow)"
-                >
-                  {selectedTriangleVertex === 'latency' && (
-                    <circle cx="62" cy="284" r="34" fill="#0ea5e9" fillOpacity="0.18" />
-                  )}
-                  <circle
-                    cx="62"
-                    cy="284"
-                    r="24"
-                    fill={selectedTriangleVertex === 'latency' ? '#0284c7' : '#ffffff'}
-                    stroke="#0284c7"
-                    strokeWidth="3"
-                  />
-                  <text
-                    x="62"
-                    y="288"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'latency' ? '#ffffff' : '#075985'}
-                    className="text-[11px] font-extrabold"
-                  >
-                    FAST
-                  </text>
-                  <rect
-                    x="4"
-                    y="318"
-                    width="124"
-                    height="22"
-                    rx="11"
-                    fill={selectedTriangleVertex === 'latency' ? '#075985' : '#f0f9ff'}
-                    stroke="#0ea5e9"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x="66"
-                    y="332.5"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'latency' ? '#ffffff' : '#075985'}
-                    className="text-[11px] font-extrabold tracking-wide"
-                  >
-                    2. LATENCY
-                  </text>
-                </g>
-
-                {/* BOTTOM-RIGHT VERTEX: SOVEREIGNTY */}
-                <g
-                  onClick={() => setSelectedTriangleVertex('sovereignty')}
-                  className="cursor-pointer transition-transform"
-                  filter="url(#nodeShadow)"
-                >
-                  {selectedTriangleVertex === 'sovereignty' && (
-                    <circle cx="358" cy="284" r="34" fill="#84cc16" fillOpacity="0.18" />
-                  )}
-                  <circle
-                    cx="358"
-                    cy="284"
-                    r="24"
-                    fill={selectedTriangleVertex === 'sovereignty' ? '#65a30d' : '#ffffff'}
-                    stroke="#65a30d"
-                    strokeWidth="3"
-                  />
-                  <text
-                    x="358"
-                    y="288"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'sovereignty' ? '#ffffff' : '#3f6212'}
-                    className="text-[10px] font-extrabold"
-                  >
-                    OPEN
-                  </text>
-                  <rect
-                    x="284"
-                    y="318"
-                    width="132"
-                    height="22"
-                    rx="11"
-                    fill={selectedTriangleVertex === 'sovereignty' ? '#3f6212' : '#f7fee7'}
-                    stroke="#84cc16"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x="350"
-                    y="332.5"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'sovereignty' ? '#ffffff' : '#3f6212'}
-                    className="text-[11px] font-extrabold tracking-wide"
-                  >
-                    3. SOVEREIGNTY
-                  </text>
-                </g>
-
-                {/* CENTER NODE: GEMINI 3.8 FLASH SWEET SPOT */}
-                <g
-                  onClick={() => setSelectedTriangleVertex('balanced')}
-                  className="cursor-pointer transition-transform"
-                  filter="url(#nodeShadow)"
-                >
-                  {selectedTriangleVertex === 'balanced' && (
-                    <circle cx="210" cy="196" r="42" fill="#f59e0b" fillOpacity="0.22" />
-                  )}
-                  <circle
-                    cx="210"
-                    cy="196"
-                    r="31"
-                    fill={selectedTriangleVertex === 'balanced' ? '#d97706' : '#fffbeb'}
-                    stroke="#f59e0b"
-                    strokeWidth="3"
-                  />
-                  <text
-                    x="210"
-                    y="193"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'balanced' ? '#ffffff' : '#92400e'}
-                    className="text-[10px] font-extrabold"
-                  >
-                    3.8 FLASH
-                  </text>
-                  <text
-                    x="210"
-                    y="205"
-                    textAnchor="middle"
-                    fill={selectedTriangleVertex === 'balanced' ? '#fef3c7' : '#b45309'}
-                    className="text-[8.5px] font-bold"
-                  >
-                    $0.75/1M
-                  </text>
-                </g>
-              </svg>
-
-              {/* Quick Selector Pills Below Triangle */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-100">
-                <button
-                  onClick={() => setSelectedTriangleVertex('capability')}
-                  className={`px-2.5 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center ${
-                    selectedTriangleVertex === 'capability'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 border border-emerald-200/70'
-                  }`}
-                >
-                  Raw Capability
-                </button>
-                <button
-                  onClick={() => setSelectedTriangleVertex('latency')}
-                  className={`px-2.5 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center ${
-                    selectedTriangleVertex === 'latency'
-                      ? 'bg-sky-600 text-white shadow-sm'
-                      : 'bg-sky-50/70 text-sky-900 hover:bg-sky-100 border border-sky-200/70'
-                  }`}
-                >
-                  Latency
-                </button>
-                <button
-                  onClick={() => setSelectedTriangleVertex('sovereignty')}
-                  className={`px-2.5 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center ${
-                    selectedTriangleVertex === 'sovereignty'
-                      ? 'bg-lime-600 text-white shadow-sm'
-                      : 'bg-lime-50/70 text-lime-900 hover:bg-lime-100 border border-lime-200/70'
-                  }`}
-                >
-                  Sovereignty
-                </button>
-                <button
-                  onClick={() => setSelectedTriangleVertex('balanced')}
-                  className={`px-2.5 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center ${
-                    selectedTriangleVertex === 'balanced'
-                      ? 'bg-amber-500 text-white shadow-sm'
-                      : 'bg-amber-50/80 text-amber-900 hover:bg-amber-100 border border-amber-200/80'
-                  }`}
-                >
-                  3.8 Sweet Spot
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Dynamic Priority Recommendation & Gemini 3.8 Pricing Breakdown */}
-          <div className="lg:col-span-6">
-            <div className={`bg-white/95 rounded-[28px] p-6 sm:p-7 border-2 ${activeTriangleData.colorScheme.cardBorder} shadow-sm transition-all`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className={`text-xs font-extrabold px-3 py-1 rounded-full border ${activeTriangleData.colorScheme.badgeBg}`}>
-                  Priority: {activeTriangleData.label}
-                </span>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  {activeTriangleData.shortTag}
-                </span>
-              </div>
-
-              <h4 className="font-heading text-xl sm:text-2xl font-bold text-slate-900 mb-2">
-                {activeTriangleData.headline}
-              </h4>
-
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
-                {activeTriangleData.description}
-              </p>
-
-              {/* Recommended Tier & Pricing Box */}
-              <div className="rounded-2xl bg-slate-50/90 border border-slate-200/90 p-4 mb-5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Optimal Google Cloud Tier
-                  </span>
-                  <span className={`text-xs font-bold ${activeTriangleData.colorScheme.accentText}`}>
-                    {activeTriangleData.categoryMatch}
-                  </span>
-                </div>
-                <div className="pt-2 border-t border-slate-200/70">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                    Reference Token Pricing (Gemini 3.8 & Portfolio)
-                  </span>
-                  <p className="text-xs font-bold text-slate-800">
-                    {activeTriangleData.pricingHighlight}
-                  </p>
-                </div>
-              </div>
-
-              {/* Dynamic Spotlight Card: Gemini 3.8 Flash Pricing OR Open Models Compute Savings Plan */}
-              {selectedTriangleVertex === 'sovereignty' ? (
-                <div className="rounded-2xl bg-gradient-to-r from-lime-50/95 via-white to-emerald-50/80 border border-lime-300/90 p-4 mb-5">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-lime-900 flex items-center gap-1.5">
-                      <Dumbbell className="w-3.5 h-3.5 text-lime-700" />
-                      Compute Savings Plan for Open Models
+        <div className="glass-card rounded-[28px] border border-slate-200/85 bg-white/95 shadow-md overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200/80">
+                  <th className="py-5 px-5 w-[17%] align-middle">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Model Tier
                     </span>
-                    <span className="text-[10px] font-bold bg-lime-200/80 text-lime-950 px-2 py-0.5 rounded-full">
-                      MaaS &amp; Flexible CUDs
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-700 font-medium mb-2.5">
-                    Run <strong>Kimi, Qwen, Llama, DeepSeek, GLM, Gemma, and MiniMax</strong> on GCP and lower inference/compute spend with Flexible Compute Savings Plans:
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <a
-                      href={CONNECT_LINKS.openModelsMaas}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-2 rounded-xl text-[11px] font-bold text-lime-950 bg-white hover:bg-lime-50 border border-lime-300/90 flex items-center justify-between gap-1.5 shadow-2xs transition-all cursor-pointer"
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <th
+                      key={model.id}
+                      className={`py-5 px-4 w-[20.75%] align-middle ${
+                        model.featured ? 'bg-sky-50/50' : ''
+                      }`}
                     >
-                      <span>How to Use Open Models on GCP</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-lime-700 shrink-0" />
-                    </a>
-                    <a
-                      href={CONNECT_LINKS.computeSavingsPlan}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-2 rounded-xl text-[11px] font-bold text-emerald-950 bg-white hover:bg-emerald-50 border border-emerald-300/90 flex items-center justify-between gap-1.5 shadow-2xs transition-all cursor-pointer"
-                    >
-                      <span>How to Provision Savings Plan</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-gradient-to-r from-amber-50/90 via-white to-sky-50/80 border border-amber-200/90 p-4 mb-5">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                      Gemini 3.8 Flash Pricing Spotlight
-                    </span>
-                    <span className="text-[10px] font-bold bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded-full">
-                      Intro Rate thru Dec 31, 2026
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center mt-2">
-                    <div className="bg-white/90 rounded-xl p-2 border border-amber-200/60">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Input / 1M</span>
-                      <span className="font-heading font-extrabold text-sm sm:text-base text-slate-900">$0.75</span>
-                    </div>
-                    <div className="bg-white/90 rounded-xl p-2 border border-amber-200/60">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Output / 1M</span>
-                      <span className="font-heading font-extrabold text-sm sm:text-base text-slate-900">$3.75</span>
-                    </div>
-                    <div className="bg-white/90 rounded-xl p-2 border border-sky-200/60">
-                      <span className="text-[10px] font-bold text-sky-700 uppercase block">Off-Peak (50% Off)</span>
-                      <span className="font-heading font-extrabold text-xs sm:text-sm text-sky-900">$0.375 / $1.875</span>
-                    </div>
-                  </div>
-                </div>
-              )}
+                      <span
+                        className={`inline-flex items-center justify-center w-full py-2 px-3 rounded-full text-xs sm:text-sm font-bold tracking-tight text-center ${model.pillClass}`}
+                      >
+                        {model.name}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <a
-                  href={CONNECT_LINKS.meetAshley}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <span>Discuss Your Priority with Ashley</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={CONNECT_LINKS.applyCredits}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <span>Cover Token Spend with Credits</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
+              <tbody className="divide-y divide-slate-200/75 text-xs sm:text-[13px] text-slate-700">
+                {/* Best For */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 font-bold text-blue-700 align-top">
+                    Best For
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-top leading-relaxed text-slate-700 ${
+                        model.featured ? 'bg-sky-50/40 font-medium text-slate-800' : ''
+                      }`}
+                    >
+                      {model.bestFor}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Quality */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 font-bold text-blue-700 align-middle">
+                    Quality
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-middle ${model.featured ? 'bg-sky-50/40' : ''}`}
+                    >
+                      {renderQualityStars(model.qualityStars)}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Price */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 align-middle">
+                    <span className="font-bold text-blue-700 block">Price</span>
+                    <span className="text-[11px] font-medium text-slate-500 block leading-snug mt-0.5">
+                      $/1M In / Out (1M flat)
+                    </span>
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-middle font-heading text-sm sm:text-base font-extrabold text-slate-900 ${
+                        model.featured ? 'bg-sky-50/40' : ''
+                      }`}
+                    >
+                      {model.price}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Thinking levels */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 align-middle">
+                    <span className="font-bold text-blue-700 block">Thinking levels</span>
+                    <span className="text-[11px] font-medium text-slate-400 block mt-0.5">
+                      Bold = default
+                    </span>
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-middle leading-relaxed ${
+                        model.featured ? 'bg-sky-50/40' : ''
+                      }`}
+                    >
+                      {model.thinkingLevels.map((lvl, idx) => (
+                        <React.Fragment key={lvl.label}>
+                          {lvl.isDefault ? (
+                            <strong className="font-extrabold text-slate-900">{lvl.label}</strong>
+                          ) : (
+                            <span>{lvl.label}</span>
+                          )}
+                          {idx < model.thinkingLevels.length - 1 ? ', ' : ''}
+                        </React.Fragment>
+                      ))}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Speed */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 font-bold text-blue-700 align-middle">
+                    Speed
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-middle ${model.featured ? 'bg-sky-50/40' : ''}`}
+                    >
+                      {renderSpeedRockets(model.speedRockets)}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Top use cases */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 font-bold text-blue-700 align-top">
+                    Top use cases
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-top ${model.featured ? 'bg-sky-50/40' : ''}`}
+                    >
+                      <ul className="space-y-1.5 list-disc pl-4 marker:text-slate-400 leading-snug">
+                        {model.topUseCases.map((useCase) => (
+                          <li key={useCase}>{useCase}</li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Availability */}
+                <tr>
+                  <th scope="row" className="py-4 px-5 font-bold text-blue-700 align-top">
+                    Availability
+                  </th>
+                  {GEMINI_4_COMPARISON.map((model) => (
+                    <td
+                      key={model.id}
+                      className={`py-4 px-4 align-top text-xs text-slate-600 leading-relaxed space-y-1 ${
+                        model.featured ? 'bg-sky-50/40' : ''
+                      }`}
+                    >
+                      {model.availability.map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      {/* 4 Model Categories Matrix Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-        {MODEL_CATEGORIES.map((category) => (
-          <div 
-            key={category.id} 
-            className={`glass-card glass-card-hover rounded-[24px] p-5 flex flex-col justify-between border ${category.colorScheme.borderColor} relative overflow-hidden group`}
-          >
-            {/* Soft Ambient Corner Gradient */}
-            <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-br ${category.colorScheme.gradientBg} blur-xl group-hover:scale-125 transition-transform`}></div>
+      {/* Engineering Team Line Up (5-Card Persona Grid) */}
+      <div className="mb-12">
+        <div className="max-w-3xl mx-auto text-center mb-8">
+          <h3 className="font-heading text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
+            Think of Them as Your Engineering Team Line Up
+          </h3>
+          <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+            You can also think of these models as your engineering team line up ... and suddenly they will start to make a lot more sense!
+          </p>
+        </div>
 
-            <div>
-              {/* Category Icon */}
-              <div className="w-12 h-12 rounded-2xl bg-white/90 border border-white flex items-center justify-center shadow-xs mb-4">
-                {getCategoryIcon(category.icon)}
-              </div>
-
-              {/* Title Pillar Tag */}
-              <div className="mb-3">
-                <span className={`inline-block px-3.5 py-1 rounded-full text-xs font-bold ${category.colorScheme.badgeBg} shadow-xs`}>
-                  {category.name}
-                </span>
-                <span className="block text-[11px] font-semibold text-slate-500 mt-1">
-                  {category.subtitle}
-                </span>
-              </div>
-
-              {/* Description */}
-              <p className="text-xs text-slate-600 leading-relaxed mb-4 min-h-[50px]">
-                {category.description}
-              </p>
-            </div>
-
-            {/* Model Examples Pills */}
-            <div className="pt-3 border-t border-slate-100/80">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                Core Models
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {category.examples.map((model, idx) => (
-                  <span 
-                    key={idx} 
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/80 border border-slate-200/70 text-slate-700 shadow-2xs"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+          {ENGINEERING_TEAM_LINEUP.map((persona) => (
+            <div
+              key={persona.id}
+              className={`rounded-[24px] p-5 flex flex-col justify-between text-center transition-all duration-300 ${
+                persona.featured
+                  ? 'bg-sky-50/90 border-2 border-blue-500 shadow-lg shadow-blue-500/10 hover:-translate-y-1'
+                  : 'glass-card glass-card-hover border border-slate-200/85 bg-white/95'
+              }`}
+            >
+              <div>
+                {/* Circular Animal Portrait */}
+                <div className="flex justify-center mb-4">
+                  <div
+                    className={`w-20 h-20 rounded-full overflow-hidden shadow-md ${
+                      persona.featured
+                        ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-sky-50'
+                        : 'ring-2 ring-slate-200/90 ring-offset-2 ring-offset-white'
+                    }`}
                   >
-                    {model}
-                  </span>
-                ))}
+                    <img
+                      src={AVATAR_MAP[persona.avatarKey]}
+                      alt={`${persona.modelName} — ${persona.role}`}
+                      className="w-full h-full object-cover scale-[1.06]"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                {/* Role Tag */}
+                <div
+                  className={`text-[11px] font-extrabold uppercase tracking-wider mb-1 flex items-center justify-center gap-1 ${persona.roleColorClass}`}
+                >
+                  {persona.featured && <Sparkles className="w-3 h-3 text-blue-600 shrink-0" />}
+                  <span>{persona.role}</span>
+                </div>
+
+                {/* Model Name */}
+                <h4 className="font-heading text-base font-extrabold text-slate-900 mb-3">
+                  {persona.modelName}
+                </h4>
+
+                {/* Description */}
+                <p
+                  className={`text-xs leading-relaxed ${
+                    persona.featured ? 'text-slate-800 font-medium' : 'text-slate-600'
+                  }`}
+                >
+                  {persona.description}
+                </p>
+
+                {persona.footnote && (
+                  <p className="text-[11px] text-slate-400 italic mt-2.5">
+                    {persona.footnote}
+                  </p>
+                )}
+              </div>
+
+              {/* Hand Them Footer */}
+              <div
+                className={`mt-5 pt-4 border-t ${
+                  persona.featured ? 'border-blue-200/80' : 'border-slate-200/75'
+                }`}
+              >
+                <span
+                  className={`text-[10px] font-extrabold uppercase tracking-wider block mb-1.5 ${persona.roleColorClass}`}
+                >
+                  Hand Them
+                </span>
+                <p
+                  className={`text-xs leading-snug lg:min-h-[3.25rem] ${
+                    persona.featured ? 'text-slate-900 font-semibold' : 'text-slate-600'
+                  }`}
+                >
+                  {persona.handThem}
+                </p>
               </div>
             </div>
+          ))}
+        </div>
+
+        {/* Message Me CTA Strip */}
+        <div className="mt-7 glass-card rounded-2xl px-6 py-4 border border-sky-200/80 bg-white/85 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm sm:text-base font-medium text-slate-700 text-center sm:text-left">
+            Message me anytime if you have any questions.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+            <a
+              href={CONNECT_LINKS.linkedIn}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center gap-1.5 transition-colors"
+            >
+              <Linkedin className="w-3.5 h-3.5" />
+              <span>Message on LinkedIn</span>
+            </a>
+            <a
+              href={CONNECT_LINKS.meetAshley}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 flex items-center gap-1.5 transition-colors shadow-xs"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Book Time with Ashley</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
           </div>
-        ))}
+        </div>
       </div>
 
-      {/* NEW: Compute Savings Plan for Open Models on GCP */}
+      {/* Compute Savings Plan for Open Models on GCP */}
       <div className="glass-card rounded-[32px] p-6 sm:p-10 mb-12 border-2 border-lime-300/90 bg-gradient-to-br from-white via-lime-50/40 to-emerald-50/30 shadow-lg relative overflow-hidden">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex-1">
@@ -669,14 +532,14 @@ export const SectionGcpUpdates: React.FC = () => {
         </div>
       </div>
 
-      {/* NEW: Developer Safety, Budget Alerts & Deprecation Schedule Bento Grid */}
+      {/* Developer Safety, Budget Alerts & Deprecation Schedule Bento Grid */}
       <div className="mb-12">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <span className="text-xs font-bold tracking-wider text-sky-700 uppercase block mb-1">
-            Production Readiness & Governance
+            Production Readiness &amp; Governance
           </span>
           <h3 className="font-heading text-2xl sm:text-3xl font-bold text-slate-800">
-            Safety Guardrails, Cost Controls & Lifecycle
+            Safety Guardrails, Cost Controls &amp; Lifecycle
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
             Key operational resources for founders and engineering teams deploying production AI agents.
@@ -685,7 +548,7 @@ export const SectionGcpUpdates: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {GOVERNANCE_RESOURCES.map((resource) => (
-            <div 
+            <div
               key={resource.id}
               className="glass-card glass-card-hover rounded-[24px] p-6 flex flex-col justify-between border border-slate-200/80 group"
             >
@@ -762,7 +625,6 @@ export const SectionGcpUpdates: React.FC = () => {
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
-
     </section>
   );
 };

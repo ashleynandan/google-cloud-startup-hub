@@ -1,10 +1,11 @@
-import { ModelCategory, BlogUpdate, CreditTier } from './types';
+import { ModelCategory, BlogUpdate, CreditTier, Gemini4ModelSpec, EngineeringTeamPersona } from './types';
 
 export const CONNECT_LINKS = {
   meetAshley: "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ045IgPgVwa52c14u_aUoesGlsir6O-pCmhec-e0xBbqWAUg9282IjAc4mJHj0No_ybuZ7nkD2D?huid=DOclp00n4dNrrko6pMoofA",
   meetAshleyAndLuis: "https://calendar.app.google/6hNkihaQYETMy8mX6",
   linkedIn: "https://www.linkedin.com/in/ashleynandan/",
   gcpBlog: "https://cloud.google.com/blog/topics/inside-google-cloud/whats-new-google-cloud?e=48754805",
+  gemini4NeonBlog: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
   marketplaceDocs: "https://docs.cloud.google.com/marketplace/docs/partners/ai-agents",
   applyCredits: "https://cloud.google.com/startup/apply?hl=en&e=48754805",
   pdfBestPractices: "https://services.google.com/fh/files/misc/gfscloudprogram_bestpractices.pdf",
@@ -15,6 +16,154 @@ export const CONNECT_LINKS = {
   openModelsMaas: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/use-maas",
   computeSavingsPlan: "https://docs.cloud.google.com/docs/cuds-flexible-savings-plans#fsp_purchase"
 };
+
+export const GEMINI_4_COMPARISON: Gemini4ModelSpec[] = [
+  {
+    id: "neon",
+    name: "Gemini 4 Neon",
+    pillClass: "bg-gradient-to-r from-[#2563eb] via-[#1d8cf8] to-[#10b981] text-white shadow-sm shadow-blue-500/20",
+    featured: true,
+    bestFor: "Deep reasoning across software engineering, knowledge work, and science",
+    qualityStars: 5,
+    price: "$3 / $15",
+    thinkingLevels: [
+      { label: "Low" },
+      { label: "medium" },
+      { label: "high", isDefault: true },
+      { label: "xhigh" }
+    ],
+    speedRockets: 3.5,
+    topUseCases: [
+      "Agentic coding",
+      "Data science & analysis",
+      "Production grade enterprise workflows",
+      "Long-document & STEM research",
+      "Cybersecurity defense"
+    ],
+    availability: [
+      "Global, US & EU endpoints",
+      "Limited by default in select APAC markets"
+    ]
+  },
+  {
+    id: "hydrogen",
+    name: "Gemini 4 Hydrogen",
+    pillClass: "bg-gradient-to-r from-[#eab308] via-[#84cc16] to-[#22c55e] text-white shadow-sm shadow-emerald-500/20",
+    bestFor: "Speed and efficiency in everyday coding and agentic workflows",
+    qualityStars: 3,
+    price: "$1.50 / $7.50",
+    thinkingLevels: [
+      { label: "Low" },
+      { label: "medium" },
+      { label: "high", isDefault: true },
+      { label: "xhigh" }
+    ],
+    speedRockets: 5,
+    topUseCases: [
+      "Everyday coding & web prototyping",
+      "High-volume agents & subagents",
+      "Multimodal processing at scale"
+    ],
+    availability: [
+      "Global, US & EU endpoints",
+      "All Google Cloud countries"
+    ]
+  },
+  {
+    id: "argon",
+    name: "Gemini 4 Argon",
+    pillClass: "bg-slate-800 text-white shadow-sm shadow-slate-800/20",
+    bestFor: "Long-term stability with 12-month support, no regional restriction & strict data controls",
+    qualityStars: 3,
+    price: "$4 / $20",
+    thinkingLevels: [
+      { label: "Low" },
+      { label: "medium", isDefault: true },
+      { label: "high" }
+    ],
+    speedRockets: 2,
+    topUseCases: [
+      "Regulated finance & legal rollouts",
+      "Production apps that require 12-month availability"
+    ],
+    availability: [
+      "Global, US & EU endpoints",
+      "Data residency zones · 0-day data retention"
+    ]
+  },
+  {
+    id: "carbon",
+    name: "Gemini 4 Carbon",
+    pillClass: "bg-gradient-to-r from-[#2563eb] to-[#60a5fa] text-white shadow-sm shadow-sky-500/20",
+    bestFor: "Use only for edge case hardest long-horizon projects and deep research",
+    qualityStars: 5,
+    price: "$4 / $20",
+    thinkingLevels: [
+      { label: "Low" },
+      { label: "medium", isDefault: true },
+      { label: "high" }
+    ],
+    speedRockets: 2,
+    topUseCases: [
+      "Edge case agentic coding",
+      "Deep multi-source research"
+    ],
+    availability: [
+      "Global, US & EU endpoints",
+      "Limited by default in select APAC markets"
+    ]
+  }
+];
+
+export const ENGINEERING_TEAM_LINEUP: EngineeringTeamPersona[] = [
+  {
+    id: "flash-38",
+    role: "Eager New Grad",
+    roleColorClass: "text-slate-500",
+    modelName: "Gemini 3.8 Flash",
+    avatarKey: "flash-38",
+    description: "Works twice as hard with extra retries and tool loops, light on experience.",
+    handThem: "Simple, high-volume tasks on the tightest budget."
+  },
+  {
+    id: "hydrogen",
+    role: "Fast Mid-Level SWE",
+    roleColorClass: "text-teal-700",
+    modelName: "Gemini 4 Hydrogen",
+    avatarKey: "hydrogen",
+    description: "Finishes tickets in 19s with senior-caliber code and dials to XHigh on hard tasks.",
+    handThem: "Daily coding, web apps, automation, and subagents."
+  },
+  {
+    id: "argon",
+    role: "Reliable Senior Lifer",
+    roleColorClass: "text-blue-700",
+    modelName: "Gemini 4 Argon",
+    avatarKey: "argon",
+    description: "Steady veteran who knows enterprise rules cold and ships reliably every time.",
+    footnote: "(Probably wants to retire)",
+    handThem: "Standalone refactors, tasks that need 12-mo Long GA."
+  },
+  {
+    id: "neon",
+    role: "High-Velocity Staff",
+    roleColorClass: "text-blue-700",
+    modelName: "Gemini 4 Neon",
+    avatarKey: "neon",
+    description: "Ships frontier code and 1M answers with 2x faster TTFT and 1.5x faster tasks than Carbon.",
+    handThem: "Production repo coding, computer use, and STEM tasks.",
+    featured: true
+  },
+  {
+    id: "carbon",
+    role: "Wise Old Sage",
+    roleColorClass: "text-slate-600",
+    modelName: "Gemini 4 Carbon",
+    avatarKey: "carbon",
+    description: "Ponders in deep silence for a while, yet cracks the hardest problems.",
+    handThem: "Hardest CLI builds, Deep Research, tasks running for hours/days."
+  }
+];
 
 export const MODEL_CATEGORIES: ModelCategory[] = [
   {
